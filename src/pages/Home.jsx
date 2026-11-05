@@ -253,7 +253,7 @@ const Home = () => {
                             fetchPriority="high"
                             loading="eager"
                             decoding="async"
-                            className="w-full h-full object-cover"
+                            className="hero-poster-frame"
                         />
                     </div>
                 )}
@@ -262,7 +262,7 @@ const Home = () => {
                 <video
                     ref={videoRef}
                     src={heroVideoSrc || undefined}
-                    className={`absolute inset-0 w-full h-full object-cover md:inset-auto md:top-1/2 md:left-1/2 md:w-[100vh] md:h-[100vw] md:min-w-full md:min-h-full md:max-w-none md:-translate-x-1/2 md:-translate-y-1/2 md:-rotate-90 transition-opacity duration-700 z-0 ${isVideoActive ? 'opacity-100' : 'opacity-0'}`}
+                    className={`hero-video-frame transition-opacity duration-700 z-0 ${isVideoActive ? 'opacity-100' : 'opacity-0'}`}
                     loop
                     autoPlay
                     muted
