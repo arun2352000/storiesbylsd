@@ -1,21 +1,38 @@
 import React, { useState } from 'react';
 import { api } from '../../services/api';
+import { trackLeadConversion } from '../../utils/analytics';
+import DatePickerField from './DatePickerField';
 
 const ContactForm = () => {
-    const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+    const [formData, setFormData] = useState({ name: '', email: '', phone: '', eventDate: '', subject: '', message: '' });
     const [status, setStatus] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (isSubmitting) return;
+        setIsSubmitting(true);
         setStatus('Sending...');
         try {
-            await api.postMessage(formData);
+            const payload = {
+                name: formData.name,
+                email: formData.email,
+                phone: formData.phone,
+                subject: formData.subject,
+                message: formData.eventDate
+                    ? `Event Date: ${formData.eventDate}\n\n${formData.message}`
+                    : formData.message,
+            };
+            await api.postMessage(payload);
+            trackLeadConversion();
             setStatus('Message sent successfully!');
-            setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+            setFormData({ name: '', email: '', phone: '', eventDate: '', subject: '', message: '' });
         } catch (error) {
             setStatus('Failed to send message. Please try again.');
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -48,6 +65,13 @@ const ContactForm = () => {
                 />
             </div>
 
+            {/* Event Date */}
+            <DatePickerField
+                value={formData.eventDate}
+                onChange={(dateStr) => setFormData((prev) => ({ ...prev, eventDate: dateStr }))}
+                placeholder="EVENT DATE"
+            />
+
             {/* Subject */}
             <div>
                 <input
@@ -78,9 +102,10 @@ const ContactForm = () => {
             <div className="pt-2">
                 <button
                     type="submit"
-                    className="border border-brand-cream text-brand-cream px-8 sm:px-12 py-2.5 sm:py-3 text-xs sm:text-sm tracking-widest hover:bg-brand-cream hover:text-black transition-colors"
+                    disabled={isSubmitting}
+                    className="border border-brand-cream text-brand-cream px-8 sm:px-12 py-2.5 sm:py-3 text-xs sm:text-sm tracking-widest hover:bg-brand-cream hover:text-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    SEND MESSAGE
+                    {isSubmitting ? 'SENDING...' : 'SEND MESSAGE'}
                 </button>
             </div>
         </form>
